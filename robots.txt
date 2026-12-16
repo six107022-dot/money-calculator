@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://money-calculator-31f.pages.dev/sitemap.xml

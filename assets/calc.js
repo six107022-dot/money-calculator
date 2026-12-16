@@ -6,7 +6,7 @@ const RATES={
  2026:{pen:0.0475,penMin:410000,penMax:6590000,hl:0.03595,ltc:0.009448/0.0719,emp:0.009},
  2027:{pen:0.05,penMin:410000,penMax:6590000,hl:0.03595,ltc:0.009994/0.0719,emp:0.009}
 };
-const f10=x=>Math.floor(x/10)*10;
+const f10=x=>Math.floor((x+1e-7)/10)*10;
 function baseTax(m,n){ // m: 과세 월급여(원), n: 공제대상가족 1..11
  const k=m/1000;
  if(k<770) return 0;
@@ -44,19 +44,19 @@ function interest({type,P,rate,months,days,comp,taxRate}){
  else if(type==='saving'){ principal=P*months; gross= P*(r/12)*months*(months+1)/2; }
  else { principal=P; gross= comp==='d'? P*(Math.pow(1+r/365,days)-1) : (()=>{ // monthly payout reinvested, approx 30.4167 days
      let b=P, rem=days; while(rem>0){const d=Math.min(rem,365/12); b+= b*r/365*d; rem-=d;} return b-P; })(); }
- gross=Math.floor(gross);
+ gross=Math.floor(gross+1e-7);
  const tax=f10(gross*taxRate/100);
  return {principal,gross,tax,net:gross-tax,total:principal+gross-tax};
 }
 function dayDiff(a,b){return Math.round((b-a)/86400000);}
 function addMonths(d,m){const x=new Date(d.getFullYear(),d.getMonth()+m,d.getDate()); if(x.getDate()!==d.getDate()) x.setDate(0); return x;}
-function severance({start,lastDay,wage3,bonus,leavePay}){
+function severance({start,lastDay,wage3,bonus,leavePay,ordinaryDaily=0,weeklyHours=40}){
  const end=new Date(lastDay.getFullYear(),lastDay.getMonth(),lastDay.getDate()+1); // 퇴직일
  const svc=dayDiff(start,end);
  const from=addMonths(end,-3); const d3=dayDiff(from,end);
  const total3=wage3+bonus*3/12+leavePay*3/12;
- const avg=total3/d3;
- const pay= svc>=365 ? Math.floor(avg*30*svc/365) : 0;
+ const avg=Math.max(total3/d3,ordinaryDaily);
+ const pay= svc>=365 && end>=addMonths(start,12) && weeklyHours>=15 ? Math.floor(avg*30*svc/365) : 0;
  return {end,svc,d3,total3,avg,pay};
 }
 function leave({start,base}){
@@ -65,21 +65,21 @@ function leave({start,base}){
  // 1년 미만: 1개월 개근마다 1일, 최대 11일
  let m=0; while(m<11){ const d=addMonths(start,m+1); if(d>base) break; m++; }
  rows.push({label:'입사 1년 미만 (월 개근)',days:m,when:'매월 1일씩'}); 
- let y=1; while(true){ const d=addMonths(start,12*y); if(d>base) break; const days=Math.min(25,15+Math.floor((y-1)/2)); rows.push({label:`${y}년 근속 시점`,days,when:d}); y++; if(y>40)break; }
+ let y=1; while(true){ const d=addMonths(start,12*y); if(d>base) break; const days=Math.min(25,15+Math.floor((y-1)/2)); rows.push({label:`${y}년 근속 시점`,days,when:d}); y++; if(y>100)break; }
  const yrs=y-1;
  const cur= yrs>=1? Math.min(25,15+Math.floor((yrs-1)/2)) : m;
  return {rows,yrs,cur};
 }
 if(typeof module!=='undefined') module.exports={salary,interest,severance,leave,baseTax,childDed};
 
-{
+if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
 const won=n=>Math.round(n).toLocaleString('ko-KR');
-const num=el=>{const v=parseFloat(String(el.value).replace(/[^0-9.]/g,''));return isFinite(v)?v:0;};
+const num=el=>{const raw=String(el.value).replace(/,/g,'').trim();const v=Number(raw);return raw&&Number.isFinite(v)&&v>=0?v:0;};
 const kor=n=>{n=Math.round(n);if(n<=0)return'';const e=Math.floor(n/1e8),m=Math.floor(n%1e8/1e4),r=n%1e4;let s='';if(e)s+=e+'억 ';if(m)s+=m.toLocaleString('ko-KR')+'만 ';if(r&&!e)s+=r.toLocaleString('ko-KR');return s.trim()+' 원';};
 const st={iType:'deposit',iComp:'s',iPay:'m',pMode:'m',pYear:'2026',pRatio:'100'};
 const KEY='ddcalc1';
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+let saved={};try{localStorage.removeItem(KEY);}catch(e){}
 const pad=n=>String(n).padStart(2,'0');
 const today=new Date();const tStr=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
 if($('lB'))$('lB').value=tStr;
@@ -110,21 +110,21 @@ function calcInterest(){
 function calcSev(){
  const s=pd($('sS').value),e=pd($('sE').value);
  if(!s||!e||e<s){$('sBig').innerHTML='날짜 확인';$('sTbl').innerHTML='';$('sSay').textContent='마지막 근무일이 입사일보다 뒤여야 해요.';return;}
- const r=severance({start:s,lastDay:e,wage3:num($('sW'))*3,bonus:num($('sB')),leavePay:num($('sL'))});
+ const r=severance({start:s,lastDay:e,wage3:num($('sW'))*3,bonus:num($('sB')),leavePay:num($('sL')),ordinaryDaily:num($('sO')),weeklyHours:num($('sH'))});
  const y=Math.floor(r.svc/365),dd=r.svc%365;
  $('sBig').innerHTML=r.pay>0?`${won(r.pay)}<small>원</small>`:'대상 아님';
  $('sTbl').innerHTML=row('퇴직일 (마지막 근무 다음 날)',fd(r.end))+row('재직일수',`${won(r.svc)}일 (약 ${y}년 ${dd}일)`)+row(`3개월 임금 총액 (${r.d3}일)`,won(r.total3)+'원')+row('1일 평균임금',won(Math.floor(r.avg))+'원')+row('퇴직금',r.pay>0?won(r.pay)+'원':'-','tot');
- $('sSay').innerHTML=r.pay>0?`근속 1년마다 약 <mark>${won(r.avg*30)}원</mark>(평균임금 30일분)이 쌓였어요. 퇴직일부터 14일 안에 받아야 해요.`:`재직일수가 365일 미만이라 법정 퇴직금이 생기지 않아요. 1년까지 <mark>${won(365-r.svc)}일</mark> 남았어요.`;
+ $('sSay').innerHTML=r.pay>0?`근속 1년마다 약 <mark>${won(r.avg*30)}원</mark>(평균임금 30일분)이 쌓였어요. 퇴직일부터 14일 안에 받아야 해요.`:`계속근로 1년 및 주 평균 15시간 요건과 입력 임금을 확인하세요.`;
 }
 function calcLeave(){
  const s=pd($('lS').value),b=pd($('lB').value);
  if(!s||!b||b<s){$('lBig').innerHTML='날짜 확인';$('lTbl').innerHTML='';$('lSay').textContent='기준일이 입사일보다 뒤여야 해요.';return;}
  const r=leave({start:s,base:b});
- const hourly=num($('lW'))/209,daily=Math.floor(hourly*num($('lH'))),pay=Math.floor(daily*num($('lU')));
+ const hourly=num($('lW'))/Math.max(1,num($('lM'))),daily=Math.floor(hourly*num($('lH'))),pay=Math.floor(daily*num($('lU')));
  const total=r.rows.reduce((a,x)=>a+x.days,0);
  $('lBig').innerHTML=`${won(pay)}<small>원</small>`;
  $('lTbl').innerHTML=r.rows.map(x=>row(typeof x.when==='string'?x.label:`${fd(x.when)} (${x.label})`,x.days+'일')).join('')+row('지금까지 발생한 연차',total+'일','tot')+row('통상 시급 / 일급',`${won(Math.floor(hourly))}원 / ${won(daily)}원`);
- $('lSay').innerHTML=r.yrs>=1?`올해 쓸 수 있는 연차는 <mark>${r.cur}일</mark>이에요. 다음 연차는 ${fd(new Date(s.getFullYear()+r.yrs+1,s.getMonth(),s.getDate()))}에 ${Math.min(25,15+Math.floor(r.yrs/2))}일 생겨요.`:`입사 1년 전이라 한 달 개근마다 1일씩, 지금까지 <mark>${r.cur}일</mark> 생겼어요.`;
+ $('lSay').innerHTML=r.yrs>=1?`최근 근속연도 발생 연차는 <mark>${r.cur}일</mark>이에요. 다음 연차는 ${fd(new Date(s.getFullYear()+r.yrs+1,s.getMonth(),s.getDate()))}에 ${Math.min(25,15+Math.floor(r.yrs/2))}일 생겨요.`:`입사 1년 전이라 한 달 개근마다 1일씩, 지금까지 <mark>${r.cur}일</mark> 생겼어요.`;
  
 }
 function calcSal(){
@@ -142,7 +142,7 @@ function calcSal(){
 }
 const exS=severance({start:new Date(2021,2,2),lastDay:new Date(2026,11,31),wage3:9600000,bonus:4000000,leavePay:500000});
 if($('tSev'))$('tSev').textContent=`월 320만·5년 10개월 → ${won(exS.pay)}원`;
-function save(){try{const o={};for(const el of document.querySelectorAll('input[id],select[id]'))o[el.id]=el.value;for(const k in st)o['_'+k]=st[k];localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function save(){}
 function all(){syncSeg();if($('iP'))calcInterest();if($('sS'))calcSev();if($('lS'))calcLeave();if($('pG'))calcSal();save();}
 const exP=salary({gross:3500000,nontax:200000,fam:1,kids:0,year:2026,ratio:100});
 if($('tSal'))$('tSal').textContent=`월 350만 원 → ${won(exP.net)}원`;if($('tInt'))$('tInt').textContent='1,000만 원·3%·1년 → 세후 253,800원';if($('tLev'))$('tLev').textContent='근속 3년 → 연 16일';
