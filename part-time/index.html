@@ -99,7 +99,7 @@ function ptCalc(){
  var net=gross-total;
  var fmt=function(n){return Math.round(n).toLocaleString('ko-KR')+'원'};
  document.getElementById('ptBig').textContent=fmt(net);
- var rows=[['월 급여 (주휴수당 포함)',fmt(gross)],['주휴수당 (월)',fmt(w*wh*weeks)],['고용보험',fmt(emp)],['국민연금',fmt(pension)],['건강보험+장기요양',fmt(health+ltc)],['세금',fmt(incomeTax)],['공제 합계',fmt(total)]];
+ var rows=[['월 급여 평균 (주휴수당 포함)',fmt(gross)],['주 급여 평균',fmt(gross/weeks)],['실질 시급 (주휴 포함)',fmt(monthH>0?gross/monthH:0)],['주휴수당 (월)',fmt(w*wh*weeks)],['고용보험',fmt(emp)],['국민연금',fmt(pension)],['건강보험+장기요양',fmt(health+ltc)],['세금',fmt(incomeTax)],['공제 합계',fmt(total)]];
  document.getElementById('ptTbl').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td style="text-align:right">'+r[1]+'</td></tr>'}).join('');
  document.getElementById('ptSay').textContent = h<15 ? '주 15시간 미만이라 주휴수당과 고용보험이 없어요.' : (monthH>=60 ? '월 60시간 이상이라 국민연금·건강보험까지 공제했어요.' : '주휴수당과 고용보험만 공제했어요.');
 }
