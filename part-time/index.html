@@ -61,7 +61,9 @@
  <div class="grid">
   <div class="panel">
    <div class="f"><label for="ptW">시급</label><div class="unit"><input id="ptW" inputmode="numeric" data-money value="10,320"><em>원</em></div><span class="hint">2026년 최저시급은 10,320원이에요.</span></div>
-   <div class="f"><label for="ptH">주 근무시간</label><div class="unit"><input id="ptH" inputmode="decimal" value="20"><em>시간</em></div><span class="hint">주 15시간 이상이면 주휴수당과 고용보험이 붙어요.</span></div>
+   <div class="f"><label for="ptDays">주 근무일수</label><div class="unit"><input id="ptDays" inputmode="numeric" value="5"><em>일</em></div><span class="hint">공고에 적힌 근무 요일 수예요. 예: 월~금이면 5일</span></div>
+   <div class="f"><label for="ptDayH">하루 근무시간</label><div class="unit"><input id="ptDayH" inputmode="decimal" value="4"><em>시간</em></div><span class="hint">휴게시간을 뺀 실제 근무시간이에요. 예: 10시~15시, 휴게 1시간이면 4시간</span></div>
+   <div class="f"><label for="ptH">주 근무시간 (자동 계산)</label><div class="unit"><input id="ptH" inputmode="decimal" value="20"><em>시간</em></div><span class="hint">주 15시간 이상이면 주휴수당과 고용보험이 붙어요.</span></div>
    <div class="f"><label for="ptTax">세금 방식</label><select id="ptTax" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><option value="none">근로소득 (간이세액, 소액이면 0원)</option><option value="biz">사업소득 3.3% 공제</option><option value="daily">일용직 (일 15만원 초과분 2.7%)</option></select></div>
   </div>
   <div class="res" aria-live="polite">
@@ -84,7 +86,7 @@
 <script>
 function ptCalc(){
  var w=parseFloat((document.getElementById('ptW').value||'').replace(/[^0-9.]/g,''))||0;
- var h=parseFloat(document.getElementById('ptH').value)||0;
+ var days=parseFloat(document.getElementById('ptDays').value)||0; var dayH=parseFloat(document.getElementById('ptDayH').value)||0; var h=days*dayH; document.getElementById('ptH').value=h;
  var tax=document.getElementById('ptTax').value;
  var weeks=4.345, monthH=h*weeks;
  var wh = h>=15 ? Math.min(h,40)/40*8 : 0;
@@ -103,7 +105,7 @@ function ptCalc(){
  document.getElementById('ptTbl').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td style="text-align:right">'+r[1]+'</td></tr>'}).join('');
  document.getElementById('ptSay').textContent = h<15 ? '주 15시간 미만이라 주휴수당과 고용보험이 없어요.' : (monthH>=60 ? '월 60시간 이상이라 국민연금·건강보험까지 공제했어요.' : '주휴수당과 고용보험만 공제했어요.');
 }
-['ptW','ptH','ptTax'].forEach(function(id){document.getElementById(id).addEventListener('input',ptCalc);document.getElementById(id).addEventListener('change',ptCalc)});
+['ptW','ptDays','ptDayH','ptTax'].forEach(function(id){document.getElementById(id).addEventListener('input',ptCalc);document.getElementById(id).addEventListener('change',ptCalc)});
 ptCalc();
 </script>
 <script src="../assets/calc.js"></script>
