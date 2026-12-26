@@ -22,6 +22,7 @@
 <meta property="og:description" content="입사일만 넣으면 근로기준법 제60조에 따른 발생 연차와 미사용 연차수당을 계산합니다. 1년 계약직 11일 기준도 설명합니다.">
 <meta property="og:type" content="website">
 <!--CANONICAL-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "연차수당 계산기", "url": "https://money-calculator-31f.pages.dev/leave/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "inLanguage": "ko"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -52,7 +53,7 @@
 </svg>
 <header class="top"><div class="wrap">
  <a class="brand" href="../"><svg viewBox="0 0 120 140" aria-hidden="true"><use href="#tori"/></svg><span><b>알면 돈이 되는 생활 계산기</b><small>김본부장의 알면 돈이 되는 생활정보</small></span></a>
- <nav class="scroll" aria-label="계산기 바로가기"><a href="../interest/">이자</a><a href="../severance/">퇴직금</a><a href="../leave/">연차수당</a><a href="../salary/">실수령액</a></nav>
+ <nav class="scroll" aria-label="계산기 바로가기"><a href="../salary/">실수령액</a><a href="../severance/">퇴직금</a><a href="../leave/">연차수당</a><a href="../weekly-holiday/">주휴수당</a><a href="../interest/">이자</a><a href="../compound/">복리</a><a href="../loan/">대출</a><a href="../health-insurance/">건강보험료</a></nav>
 </div></header>
 <main><section class="calc band" id="leave"><div class="wrap">
  <h1 style="font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:0 0 6px">연차 일수·연차수당 계산기</h1>
@@ -76,7 +77,6 @@
    <div class="talk" style="margin-top:14px"><svg viewBox="0 0 120 140" aria-hidden="true"><use href="#tori"/></svg><div class="bub" id="lSay"></div></div>
   </div>
  </div>
- <div class="ad">광고 자리 (애드센스 승인 후 표시)</div>
  <article>
   <h3>연차는 이렇게 생겨요 (근로기준법 제60조)</h3>
   <ul>
@@ -84,7 +84,7 @@
    <li><b>1년 근무, 출근율 80% 이상</b>: <b>15일</b>.</li>
    <li><b>3년 이상</b>: 최초 1년을 넘는 근속 2년마다 1일씩 늘어 최대 <mark><b>25일</b></mark>. 3년차 16일, 5년차 17일, 21년차 25일이에요.</li>
   </ul>
-  <div class="box">상시 근로자 <b>5인 미만 사업장</b>과 주 15시간 미만 초단시간 근로자는 연차 규정이 적용되지 않아요.</div>
+  <div class="box">상시 근로자 <b>5인 미만 사업장</b>과 주 15시간 미만 초단시간 근로자는 법정 연차 규정이 적용되지 않아요. 다만 근로계약·취업규칙에서 따로 보장하면 그 약정을 따르고, 출근율이 80% 미만이면 개근한 달마다 1일씩 산정합니다.</div>
   <h3>계산 예시: 2023년 3월 2일 입사, 월 통상임금 300만 원</h3>
   <div class="box">첫 1년 동안 11일, 2024년 3월 2일에 15일, 2025년 3월 2일에 15일, 2026년 3월 2일에 16일이 생겨 지금까지 총 57일이 발생했어요.<br>
   시급 = 3,000,000 ÷ 209 = 14,354원, 일급 = 14,354 × 8시간 = 114,832원<br>
@@ -99,17 +99,6 @@
   <h3>자주 묻는 질문</h3>
   <details><summary>딱 1년 계약직이면 연차가 26일인가요?</summary><p>아니요. 대법원(2021다227100, 2021.10.14.)과 고용노동부 해석에 따르면 정확히 1년(365일)만 일하고 끝나면 15일은 생기지 않고 최대 11일만 인정돼요. 15일은 1년을 채운 다음 날(366일째)에도 근로관계가 있어야 생깁니다.</p></details>
   <details><summary>연차수당은 언제 받나요?</summary><p>연차는 생긴 날부터 1년 안에 써야 하고, 그 1년이 끝난 뒤 첫 임금 지급일에 못 쓴 일수만큼 수당이 지급되는 게 일반적이에요.</p></details>
-
-<h3>2026년 연차유급휴가 적용 대상</h3>
-<p>근로기준법 제11조, 제18조 및 제60조에 따라 상시 근로자 5인 이상 사업장에서 근무하고, 4주간 평균 1주 소정근로시간이 15시간 이상인 근로자는 원칙적으로 법정 연차유급휴가 적용 대상입니다.</p>
-<p>정규직뿐 아니라 계약직, 기간제 근로자 및 단시간 근로자도 법정 요건을 충족하면 연차휴가를 받을 수 있습니다. 5인 미만 사업장이라도 근로계약이나 취업규칙에서 별도로 연차휴가를 보장하는 경우에는 해당 약정에 따릅니다.</p>
-
-<h3>입사 1년 미만 근로자의 연차휴가</h3>
-<p>근로기준법 제60조 제2항에 따라 계속근로기간이 1년 미만인 근로자는 1개월 개근할 때마다 1일의 유급휴가가 발생합니다. 최초 1년 동안 최대 11일이 발생할 수 있습니다.</p>
-<p>정확히 1년만 근무하고 근로관계가 종료되는 경우에는 원칙적으로 추가 15일의 연차휴가가 발생하지 않습니다.</p>
-
-<h3>입사 1년 이상 근로자의 연차휴가</h3>
-<p>1년간 출근율이 80% 이상이고 다음 연도에도 근로관계가 계속되는 경우에는 15일의 연차유급휴가가 발생합니다. 출근율이 80% 미만인 경우에는 법령에 따라 개근한 월별로 연차휴가를 산정합니다.</p>
 
 <h3>근속기간별 법정 연차휴가 일수</h3>
 <p>근로기준법 제60조 제4항에 따라 3년 이상 계속 근무한 근로자는 최초 1년을 초과하는 근속기간 매 2년마다 1일씩 연차휴가가 가산됩니다. 최대 한도는 25일입니다.</p>
@@ -149,18 +138,18 @@
 <p>월 통상임금 300만원, 월 산정 기준시간 209시간, 1일 소정근로시간 8시간, 보상 대상 미사용 연차 5일을 가정합니다.</p>
 <div class="box">
 <p>시간급 통상임금: 약 14,354원</p>
-<p>1일 통상임금: 약 114,833원</p>
-<strong>예상 세전 연차수당: 약 574,163원</strong>
+<p>1일 통상임금: 약 114,832원</p>
+<strong>예상 세전 연차수당: 약 574,160원</strong>
 </div>
 
 <h3>실전 사례 2. 월 통상임금 400만원</h3>
 <p>월 통상임금 400만원, 월 산정 기준시간 209시간, 1일 소정근로시간 8시간, 보상 대상 미사용 연차 10일을 가정합니다.</p>
 <div class="box">
-<p>시간급 통상임금: 약 19,139원</p>
+<p>시간급 통상임금: 약 19,138원</p>
 <p>1일 통상임금: 약 153,110원</p>
 <strong>예상 세전 연차수당: 약 1,531,100원</strong>
 </div>
-<p>위 사례는 중간 계산값을 반올림하지 않고 최종 금액을 원 단위로 반올림한 참고용 금액입니다.</p>
+<p>위 사례는 계산기와 같은 기준입니다. 시간급은 원 미만을 버리고, 1일 통상임금도 원 미만을 버린 뒤 미사용 일수를 곱합니다. 회사 산정 방식에 따라 몇 원 차이가 날 수 있어요.</p>
 
 <h3>연차휴가 사용촉진과 연차수당 지급 의무</h3>
 <p>근로기준법 제61조에 따른 연차휴가 사용촉진 절차를 적법하게 이행하고 법정 요건을 충족한 경우에는 사용자가 미사용 연차휴가에 대한 보상 의무를 부담하지 않을 수 있습니다.</p>
@@ -195,7 +184,7 @@
 
 <p><small>법령 검토 기준일: 2026년 12월 16일. 본 계산기는 일반적인 근로조건을 전제로 한 참고용 도구입니다. 실제 연차 발생일수와 수당은 출근율, 근로시간, 취업규칙, 통상임금 산정 범위, 사용촉진 여부 등에 따라 달라질 수 있습니다.</small></p>
 
- <h3>다른 계산기도 써 보세요</h3><div class="mini"><a class="tile" href="../interest/"><b>예금·적금·파킹통장 이자 계산기</b><span>바로 계산하기</span></a><a class="tile" href="../severance/"><b>퇴직금 계산기 2026</b><span>바로 계산하기</span></a><a class="tile" href="../salary/"><b>월급 실수령액 계산기 2026</b><span>바로 계산하기</span></a></div>
+ <h3>다른 계산기도 써 보세요</h3><div class="mini"><a class="tile" href="../weekly-holiday/"><b>주휴수당 계산기</b><span>바로 계산하기</span></a><a class="tile" href="../salary/"><b>월급 실수령액 계산기 2026</b><span>바로 계산하기</span></a><a class="tile" href="../severance/"><b>퇴직금 계산기 2026</b><span>바로 계산하기</span></a><a class="tile" href="../health-insurance/"><b>건강보험료 계산기</b><span>바로 계산하기</span></a></div>
  </article>
 </div></section></main>
 <footer class="band"><div class="wrap">
@@ -208,8 +197,8 @@
  <div>
   <p><b style="color:#f3ece2">안내</b></p>
   <p>이 계산 결과는 참고용 추정치이며 법적 효력이 없습니다. 실제 금액은 회사·금융기관의 산정 방식과 개인 사정에 따라 다를 수 있어요.</p>
-  <p>기준: 소득세법 시행령 별표2(2026.2.27. 개정), 2026년 국민연금·건강보험·장기요양·고용보험 요율, 근로기준법, 근로자퇴직급여 보장법. 최종 확인 2026년 12월 11일.</p>
-  <p><a href="../about.html">사이트 소개</a> · <a href="../privacy.html">개인정보처리방침</a></p><p>© 김본부장의 알면 돈이 되는 생활정보</p>
+  <p>기준: 소득세법 시행령 별표2(2026.2.27. 개정), 2026년 국민연금·건강보험·장기요양·고용보험 요율, 근로기준법, 근로자퇴직급여 보장법. 최종 확인 2026년 12월 26일.</p>
+  <p><a href="../about.html">소개</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a> · <a href="../contact.html">문의</a></p><p>© 김본부장의 알면 돈이 되는 생활정보</p>
  </div>
 </div></footer>
 <script src="../assets/calc.js"></script>

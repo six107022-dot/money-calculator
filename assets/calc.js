@@ -70,7 +70,38 @@ function leave({start,base}){
  const cur= yrs>=1? Math.min(25,15+Math.floor((yrs-1)/2)) : m;
  return {rows,yrs,cur};
 }
-if(typeof module!=='undefined') module.exports={salary,interest,severance,leave,baseTax,childDed};
+
+function loan({P,rate,years}){
+ const r=rate/100/12,n=Math.round(years*12);
+ if(P<=0||n<=0) return null;
+ const pay=r>0?P*r/(1-Math.pow(1+r,-n)):P/n;
+ const prin=P/n, first=prin+P*r, last=prin+prin*r;
+ let int2=0,bal=P; for(let i=0;i<n;i++){int2+=bal*r;bal-=prin;}
+ return {n,pay,int1:pay*n-P,first,last,int2,total1:P+pay*n-P,total2:P+int2};
+}
+function compound({P,M,rate,years}){
+ const r=rate/100/12,n=Math.round(years*12);
+ if(n<=0||(P<=0&&M<=0)) return null;
+ let bal=P; const rows=[];
+ for(let y=1;y<=years;y++){ for(let m=0;m<12;m++) bal=bal*(1+r)+M; if(y%5===0||y===years) rows.push([y,bal]); }
+ const invested=P+M*n;
+ return {bal,invested,gain:bal-invested,rows};
+}
+function weeklyHoliday({wage,hours}){
+ // 근로기준법 제55조: 주 소정근로 15시간 이상, 주휴시간=(주 소정근로시간/40)*8, 40시간 상한
+ const eligible=hours>=15;
+ const h=eligible?Math.min(hours,40)/40*8:0;
+ const pay=Math.floor(wage*h);
+ const weeks=365/7/12; // 월 환산 주 수 약 4.345
+ return {eligible,h,pay,monthly:Math.floor(pay*weeks),weekTotal:Math.floor(wage*hours)+pay};
+}
+function healthInsurance({pay}){
+ // 2026년 직장가입자: 건강보험 7.19% 노사 반반(근로자 3.595%), 장기요양 소득 대비 0.9448% 반반. 10원 미만 절사(실수령액 계산기와 동일)
+ const hl=f10(pay*0.03595);
+ const ltc=f10(hl*(0.009448/0.0719));
+ return {hl,ltc,worker:hl+ltc,employer:hl+ltc,total:(hl+ltc)*2};
+}
+if(typeof module!=='undefined') module.exports={salary,interest,severance,leave,baseTax,childDed,loan,compound,weeklyHoliday,healthInsurance};
 
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
@@ -140,12 +171,71 @@ function calcSal(){
  $('pTbl').innerHTML=row('세전 월급',won(gross)+'원')+row('과세 급여 (비과세 제외)',won(r.taxable)+'원')+row('공제 합계','−'+won(r.total)+'원')+row('연 실수령액 (×12)',won(r.net*12)+'원','tot');
  $('pSay').innerHTML=gross>0?`월급의 <mark>${(r.total/gross*100).toFixed(1)}%</mark>가 4대보험과 세금으로 빠져요. 가장 큰 항목은 ${items.slice().sort((a,b)=>b[1]-a[1])[0][0]}이에요.`:'월급을 넣어 주세요.';
 }
+
+function calcLoan(){
+ const P=num($('lnP')),rate=num($('lnR')),years=num($('lnY'));
+ $('lnPk').textContent=kor(P);
+ const r=loan({P,rate,years});
+ if(!r){$('lnBig').textContent='금액 확인';$('lnTbl').innerHTML='';$('lnSay').textContent='대출 금액과 기간을 넣어 주세요.';return;}
+ $('lnBig').innerHTML=`${won(r.pay)}<small>원</small>`;
+ $('lnTbl').innerHTML=row('원리금균등 월 납입액 (매달 동일)',won(r.pay)+'원')+row('원리금균등 총이자',won(r.int1)+'원')+row('원금균등 첫 달 납입액',won(r.first)+'원')+row('원금균등 마지막 달 납입액',won(r.last)+'원')+row('원금균등 총이자',won(r.int2)+'원')+row('총이자 차이 (원금균등이 적음)',won(r.int1-r.int2)+'원','tot');
+ $('lnSay').innerHTML=`원금균등이 총이자 <mark>${won(r.int1-r.int2)}원</mark> 적지만, 첫 달 부담은 ${won(r.first-r.pay)}원 더 커요.`;
+}
+function calcCompound(){
+ const P=num($('cpP')),M=num($('cpM')),rate=num($('cpR')),years=Math.round(num($('cpY')));
+ $('cpMk').textContent=kor(M);
+ const r=compound({P,M,rate,years});
+ if(!r){$('cpBig').textContent='금액 확인';$('cpTbl').innerHTML='';$('cpSay').textContent='금액과 기간을 넣어 주세요.';return;}
+ $('cpBig').innerHTML=`${won(r.bal)}<small>원</small>`;
+ $('cpTbl').innerHTML=row('내가 넣은 돈',won(r.invested)+'원')+row('이자 수익 (세전)',won(r.gain)+'원')+row('최종 금액',won(r.bal)+'원','tot')+r.rows.map(([y,b])=>row(y+'년 뒤 잔액',won(b)+'원')).join('');
+ $('cpSay').innerHTML=`넣은 돈 ${won(r.invested)}원이 <mark>${won(r.bal)}원</mark>이 돼요. 이자가 벌어다 준 돈은 ${won(r.gain)}원이에요.`;
+}
+function calcWeekly(){
+ const wage=num($('whW')),hours=num($('whH'));
+ const r=weeklyHoliday({wage,hours});
+ $('whBig').innerHTML=r.eligible?`${won(r.pay)}<small>원</small>`:'대상 아님';
+ $('whTbl').innerHTML=row('주휴시간',r.eligible?(Math.round(r.h*100)/100)+'시간':'-')+row('주휴수당 (1주)',r.eligible?won(r.pay)+'원':'-')+row('월 환산 주휴수당 (×약 4.345주)',r.eligible?won(r.monthly)+'원':'-','tot')+row('주급 합계 (근로+주휴)',won(r.weekTotal)+'원');
+ $('whSay').innerHTML=r.eligible?`한 주에 <mark>${won(r.pay)}원</mark>, 한 달로 환산하면 약 ${won(r.monthly)}원이에요.`:'주 소정근로시간이 15시간 미만이면 법정 주휴수당이 발생하지 않아요.';
+}
+function calcHealth(){
+ const pay=num($('hiP'));
+ $('hiPk').textContent=kor(pay);
+ const r=healthInsurance({pay});
+ $('hiBig').innerHTML=`${won(r.worker)}<small>원</small>`;
+ $('hiTbl').innerHTML=row('건강보험료 (근로자 부담 3.595%)',won(r.hl)+'원')+row('장기요양보험료 (근로자 부담)',won(r.ltc)+'원')+row('근로자 부담 합계',won(r.worker)+'원','tot')+row('사업주 부담 합계 (동일)',won(r.employer)+'원')+row('보험료 총액 (근로자+사업주)',won(r.total)+'원');
+ $('hiSay').innerHTML=pay>0?`월급에서 건강보험료로 <mark>${won(r.worker)}원</mark>이 빠져요. 회사도 같은 금액을 부담해요.`:'보수월액을 넣어 주세요.';
+}
 const exS=severance({start:new Date(2021,2,2),lastDay:new Date(2026,11,31),wage3:9600000,bonus:4000000,leavePay:500000});
 if($('tSev'))$('tSev').textContent=`월 320만·5년 10개월 → ${won(exS.pay)}원`;
 function save(){}
-function all(){syncSeg();if($('iP'))calcInterest();if($('sS'))calcSev();if($('lS'))calcLeave();if($('pG'))calcSal();save();}
+function all(){syncSeg();if($('iP'))calcInterest();if($('sS'))calcSev();if($('lS'))calcLeave();if($('pG'))calcSal();if($('lnP'))calcLoan();if($('cpP'))calcCompound();if($('whW'))calcWeekly();if($('hiP'))calcHealth();save();}
 const exP=salary({gross:3500000,nontax:200000,fam:1,kids:0,year:2026,ratio:100});
 if($('tSal'))$('tSal').textContent=`월 350만 원 → ${won(exP.net)}원`;if($('tInt'))$('tInt').textContent='1,000만 원·3%·1년 → 세후 253,800원';if($('tLev'))$('tLev').textContent='근속 3년 → 연 16일';
+const exL=loan({P:100000000,rate:4.5,years:20}); if($('tLoan'))$('tLoan').textContent=`1억·4.5%·20년 → 월 ${won(exL.pay)}원`;
+const exC=compound({P:0,M:500000,rate:5,years:20}); if($('tComp'))$('tComp').textContent=`월 50만·5%·20년 → ${won(exC.bal)}원`;
+const exW=weeklyHoliday({wage:10320,hours:40}); if($('tWeek'))$('tWeek').textContent=`시급 10,320원·주 40시간 → 주 ${won(exW.pay)}원`;
+const exH=healthInsurance({pay:3300000}); if($('tHealth'))$('tHealth').textContent=`보수월액 330만 원 → ${won(exH.worker)}원`;
+// 홈 빠른 찾기: 타일 이름 필터
+const cs=$('calcSearch');
+if(cs)cs.addEventListener('input',()=>{const q=cs.value.trim();let shown=0;
+ for(const t of document.querySelectorAll('[data-name]')){const hit=!q||t.dataset.name.includes(q);t.hidden=!hit;if(hit)shown++;}
+ for(const sec of document.querySelectorAll('[data-cat]')){sec.hidden=![...sec.querySelectorAll('[data-name]')].some(t=>!t.hidden);}
+ const none=$('searchNone'); if(none)none.hidden=shown>0;});
+// 결과 복사·공유 버튼 (계산기 페이지)
+const res=document.querySelector('.res');
+if(res){
+ const bar=document.createElement('div');bar.className='sharebar';
+ bar.innerHTML='<button type="button" id="copyBtn">결과 복사</button><button type="button" id="shareBtn">공유하기</button><span id="copyMsg" role="status"></span>';
+ res.appendChild(bar);
+ const resultText=()=>{const lab=res.querySelector('.lab')?.textContent||'';const big=res.querySelector('.big')?.textContent||'';
+  const rows=[...res.querySelectorAll('table tr')].map(tr=>[...tr.cells].map(c=>c.textContent.trim()).join(' ')).join('\n');
+  return `${document.title}\n${lab}: ${big}\n${rows}\n${location.href}`;};
+ $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(resultText());$('copyMsg').textContent='복사했어요.';}catch(e){$('copyMsg').textContent='복사에 실패했어요.';}});
+ $('shareBtn').addEventListener('click',async()=>{const data={title:document.title,text:resultText(),url:location.href};
+  if(navigator.share){try{await navigator.share(data);}catch(e){}}
+  else{try{await navigator.clipboard.writeText(location.href);$('copyMsg').textContent='주소를 복사했어요.';}catch(e){$('copyMsg').textContent='공유에 실패했어요.';}}});
+}
+
 for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[g.dataset.k]=b.dataset.v;all();});
 for(const el of document.querySelectorAll('input,select'))el.addEventListener('input',all);
 for(const el of document.querySelectorAll('[data-money]'))el.addEventListener('blur',()=>{const v=num(el);el.value=v?won(v):'0';});

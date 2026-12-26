@@ -96,3 +96,11 @@ footer p{font-size:14px;color:#cfc4b3;margin:6px 0}
 
 /* Accessibility and mobile safeguards */
 :focus-visible{outline:3px solid #2563eb;outline-offset:3px} input,select,button{max-width:100%} .grid>*{min-width:0} .legal a{overflow-wrap:anywhere} @media(max-width:760px){input,select{font-size:16px}.seg button{min-height:44px}} @media(prefers-reduced-motion:reduce){#heroTori{animation:none}}
+
+.sharebar{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.sharebar button{font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.sharebar button:hover,.sharebar button:focus-visible{background:var(--yel)}
+.sharebar span{font-size:14px;color:var(--mute)}
+.cat h2{font-size:clamp(24px,3vw,32px);margin:0 0 4px}
+.cat .lead{margin-bottom:16px}
+.searchbox{width:100%;font:500 17px "Noto Sans KR",sans-serif;padding:14px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--field);color:var(--ink)}
