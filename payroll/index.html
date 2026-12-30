@@ -58,6 +58,11 @@
 <main><section class="calc band"><div class="wrap">
 <h1 style="font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:0 0 6px">회계 담당자 급여 계산</h1>
 <p class="lead">기본급부터 시간외수당, 4대보험, 소득세, 실지급액, 사업주 부담까지 한 화면에서 계산해요. 2027년 요율과 간이세액표 기준입니다.</p>
+<div class="seg" role="tablist" aria-label="입장 선택" style="margin:0 0 16px">
+<button type="button" id="tabWorker" aria-pressed="true">근로자 입장</button>
+<button type="button" id="tabAccountant" aria-pressed="false">회계 담당자 입장</button>
+</div>
+<p class="lead" id="viewGuide">근로자 입장: 내 월급에서 무엇이 얼마 빠지고, 통장에 얼마 들어오는지 보여 드려요.</p>
 <div class="grid"><div class="panel">
 <div class="f"><label for="prBase">기본급</label><div class="unit"><input id="prBase" inputmode="numeric" data-money value="3,000,000"><em>원</em></div></div><div class="f"><label for="prAllow">고정수당 (직책·자격 등)</label><div class="unit"><input id="prAllow" inputmode="numeric" data-money value="200,000"><em>원</em></div></div><div class="f"><label for="prNontax">비과세액 (식대 등)</label><div class="unit"><input id="prNontax" inputmode="numeric" data-money value="200,000"><em>원</em></div></div>
 <div class="f"><label for="prHours">월 소정근로시간 (주 40시간=209)</label><div class="unit"><input id="prHours" inputmode="numeric" data-money value="209"><em>시간</em></div></div><div class="f"><label for="prExt">연장근로 시간</label><div class="unit"><input id="prExt" inputmode="numeric" data-money value="10"><em>시간</em></div></div><div class="f"><label for="prNight">야간근로 시간 (22시~6시)</label><div class="unit"><input id="prNight" inputmode="numeric" data-money value="5"><em>시간</em></div></div>
@@ -66,9 +71,12 @@
 <div class="f"><label for="prK">20세 이하 자녀 수</label><select id="prK"></select></div>
 <div class="f"><label for="prR">원천징수 비율</label><select id="prR"><option value="80">80%</option><option value="100" selected>100%</option><option value="120">120%</option></select></div>
 </div>
-<div class="res" aria-live="polite"><div class="lab">실지급액 (월)</div><div class="big" id="prBig"></div><table><tbody id="prTbl"></tbody></table>
+<div class="res" aria-live="polite"><div class="lab" id="prLab">실수령액 (월)</div><div class="big" id="prBig"></div><table><tbody id="prTbl"></tbody></table>
 <div class="talk" style="margin-top:14px"><svg viewBox="0 0 120 140" aria-hidden="true"><use href="#tori"/></svg><div class="bub" id="prSay"></div></div></div></div>
 <article>
+<h3>두 가지 입장으로 보기</h3>
+<p><b>근로자 입장</b>에서는 지급총액에서 국민연금·건강보험·장기요양·고용보험·소득세·지방소득세가 각각 얼마 빠지는지와 실수령액을 보여 줍니다.</p>
+<p><b>회계 담당자 입장</b>에서는 같은 계산에 사업주 4대보험 부담과 회사의 총 인건비까지 더해, 급여대장 검산과 인건비 예산 확인에 쓸 수 있게 했습니다. 입력값은 두 입장이 공유하므로 탭만 바꾸면 됩니다.</p>
 <h3>한 화면 급여 계산 순서</h3>
 <p>지급총액(기본급+고정수당+시간외수당)을 구하고, 비과세를 뺀 과세 급여에 2027년 4대보험 요율과 근로소득 간이세액표를 적용해 공제를 계산합니다. 사업주 부담까지 합치면 회사의 실제 인건비가 나옵니다.</p>
 <h3>적용 기준</h3>

@@ -257,15 +257,20 @@ function calcPayroll(){
  let fam=+$('prF').value,kids=+$('prK').value;if(kids>fam-1){kids=Math.max(0,fam-1);$('prK').value=kids;}
  const tax=incomeTax({gross,nontax,fam,kids,ratio:+$('prR').value});
  const deduct=si.worker+tax.total, net=gross-deduct;
- const employerCost=gross+si.employer;
+ const employerCost=gross+si.employer; const acct=window.__payrollView==='accountant';
  $('prBig').innerHTML=`${won(net)}<small>원</small>`;
  $('prTbl').innerHTML=
  row('기본급',won(base)+'원')+row('고정수당',won(allow)+'원')+row('시간외수당 합계',won(ot.total)+'원')+row('지급총액',won(gross)+'원','tot')+
  row('국민연금 근로자 5.0%','−'+won(si.penW)+'원')+row('건강보험 근로자 3.595%','−'+won(si.hlW)+'원')+row('장기요양','−'+won(si.ltcW)+'원')+row('고용보험 근로자 0.9%','−'+won(si.empW)+'원')+
- row('근로소득세','−'+won(tax.it)+'원')+row('지방소득세','−'+won(tax.lt)+'원')+row('공제 합계','−'+won(deduct)+'원')+row('실지급액',won(net)+'원','tot')+
- row('사업주 4대보험 부담',won(si.employer)+'원')+row('사업주 총 인건비 (지급총액+사업주 부담)',won(employerCost)+'원','tot');
- $('prSay').innerHTML=`지급총액 ${won(gross)}원에서 공제 ${won(deduct)}원을 빼면 실지급액은 <mark>${won(net)}원</mark>이에요. 회사 총 부담은 ${won(employerCost)}원이에요.`;
+ row('근로소득세','−'+won(tax.it)+'원')+row('지방소득세','−'+won(tax.lt)+'원')+row('공제 합계','−'+won(deduct)+'원')+row(acct?'실지급액':'실수령액',won(net)+'원','tot')+
+ (acct?row('사업주 4대보험 부담',won(si.employer)+'원')+row('사업주 총 인건비 (지급총액+사업주 부담)',won(employerCost)+'원','tot'):'');
+ $('prSay').innerHTML=acct?`지급총액 ${won(gross)}원에서 공제 ${won(deduct)}원을 빼면 실지급액은 <mark>${won(net)}원</mark>이에요. 회사 총 부담은 ${won(employerCost)}원이에요.`:`내 월급 ${won(gross)}원에서 ${won(deduct)}원이 빠져, 통장에는 <mark>${won(net)}원</mark>이 들어와요.`; const lab=$('prLab'); if(lab)lab.textContent=acct?'실지급액 (월)':'실수령액 (월)';
 }
+window.__payrollView='worker';
+const tw=$('tabWorker'),ta=$('tabAccountant');
+function setView(v){window.__payrollView=v; if(tw)tw.setAttribute('aria-pressed',String(v==='worker')); if(ta)ta.setAttribute('aria-pressed',String(v==='accountant')); const g=$('viewGuide'); if(g)g.textContent=v==='worker'?'근로자 입장: 내 월급에서 무엇이 얼마 빠지고, 통장에 얼마 들어오는지 보여 드려요.':'회계 담당자 입장: 공제 항목별 금액과 사업주 부담, 총 인건비까지 한 번에 보여 드려요.'; if($('prBase'))calcPayroll();}
+if(tw)tw.addEventListener('click',()=>setView('worker'));
+if(ta)ta.addEventListener('click',()=>setView('accountant'));
 if($('prF'))$('prF').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1}명</option>`).join('');
 if($('prK'))$('prK').innerHTML=Array.from({length:8},(_,i)=>`<option value="${i}">${i}명</option>`).join('');
 const exS=severance({start:new Date(2021,2,2),lastDay:new Date(2026,11,31),wage3:9600000,bonus:4000000,leavePay:500000});
