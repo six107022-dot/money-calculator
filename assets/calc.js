@@ -101,7 +101,27 @@ function healthInsurance({pay}){
  const ltc=f10(hl*(0.009994/0.0719));
  return {hl,ltc,worker:hl+ltc,employer:hl+ltc,total:(hl+ltc)*2};
 }
-if(typeof module!=='undefined') module.exports={salary,interest,severance,leave,baseTax,childDed,loan,compound,weeklyHoliday,healthInsurance};
+
+function incomeTax({gross,nontax=0,fam=1,kids=0,ratio=100}){
+ const taxable=Math.max(0,gross-nontax);
+ let it=Math.max(0,baseTax(taxable,Math.min(Math.max(fam,1),11))-childDed(kids));
+ it=f10(it*ratio/100); const lt=f10(it*0.1);
+ return {taxable,it,lt,total:it+lt};
+}
+function overtime({monthly,monthlyHours=209,ext=0,night=0,holiday=0,holidayOver=0}){
+ const hourly=monthlyHours>0?monthly/monthlyHours:0;
+ const e=Math.floor(hourly*1.5*ext), n=Math.floor(hourly*0.5*night),
+ h=Math.floor(hourly*1.5*holiday), ho=Math.floor(hourly*2.0*holidayOver);
+ return {hourly,extPay:e,nightPay:n,holidayPay:h,holidayOverPay:ho,total:e+n+h+ho};
+}
+function socialInsurance({pay,year=2027,empRate=0.009}){
+ const R=RATES[year];
+ const penBase=Math.min(Math.max(Math.floor(pay/1000)*1000,R.penMin),R.penMax);
+ const penW=pay>0?f10(penBase*R.pen):0, hlW=f10(pay*R.hl), ltcW=f10(hlW*R.ltc), empW=f10(pay*empRate);
+ // 사업주: 국민연금·건강·장기요양 동일, 고용보험 실업급여 0.9%+고용안정·직업능력개발(규모별 0.25~0.85%)은 별도 안내
+ return {penW,hlW,ltcW,empW,worker:penW+hlW+ltcW+empW,employer:penW+hlW+ltcW+empW,total:(penW+hlW+ltcW+empW)*2};
+}
+if(typeof module!=='undefined') module.exports={salary,interest,severance,leave,baseTax,childDed,loan,compound,weeklyHoliday,healthInsurance,incomeTax,overtime,socialInsurance};
 
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
@@ -205,10 +225,33 @@ function calcHealth(){
  $('hiTbl').innerHTML=row('건강보험료 (근로자 부담 3.595%)',won(r.hl)+'원')+row('장기요양보험료 (건강보험료의 13.90%, 근로자 부담)',won(r.ltc)+'원')+row('근로자 부담 합계',won(r.worker)+'원','tot')+row('사업주 부담 합계 (동일)',won(r.employer)+'원')+row('보험료 총액 (근로자+사업주)',won(r.total)+'원');
  $('hiSay').innerHTML=pay>0?`월급에서 건강보험료로 <mark>${won(r.worker)}원</mark>이 빠져요. 회사도 같은 금액을 부담해요.`:'보수월액을 넣어 주세요.';
 }
+
+if($('itF'))$('itF').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1}명</option>`).join('');
+if($('itK'))$('itK').innerHTML=Array.from({length:8},(_,i)=>`<option value="${i}">${i}명</option>`).join('');
+function calcIncomeTax(){
+ let fam=+$('itF').value,kids=+$('itK').value;if(kids>fam-1){kids=Math.max(0,fam-1);$('itK').value=kids;}
+ const r=incomeTax({gross:num($('itG')),nontax:num($('itN')),fam,kids,ratio:+$('itR').value});
+ $('itBig').innerHTML=`${won(r.total)}<small>원</small>`;
+ $('itTbl').innerHTML=row('과세 급여 (비과세 제외)',won(r.taxable)+'원')+row('근로소득세 (간이세액표)',won(r.it)+'원')+row('지방소득세 (소득세의 10%)',won(r.lt)+'원')+row('원천징수 합계',won(r.total)+'원','tot');
+ $('itSay').innerHTML=r.taxable>0?`급여에서 세금으로 <mark>${won(r.total)}원</mark>을 떼요. 연말정산에서 최종 정산돼요.`:'급여를 넣어 주세요.';
+}
+function calcOvertime(){
+ const r=overtime({monthly:num($('otM')),monthlyHours:num($('otH')),ext:num($('otE')),night:num($('otN')),holiday:num($('otD')),holidayOver:num($('otO'))});
+ $('otBig').innerHTML=`${won(r.total)}<small>원</small>`;
+ $('otTbl').innerHTML=row('통상시급',won(Math.floor(r.hourly))+'원')+row('연장근로수당 (1.5배)',won(r.extPay)+'원')+row('야간근로 가산 (0.5배 추가)',won(r.nightPay)+'원')+row('휴일근로수당 8시간 이내 (1.5배)',won(r.holidayPay)+'원')+row('휴일근로 8시간 초과 (2.0배)',won(r.holidayOverPay)+'원')+row('시간외수당 합계',won(r.total)+'원','tot');
+ $('otSay').innerHTML=`통상시급 ${won(Math.floor(r.hourly))}원 기준, 이번 달 시간외수당은 <mark>${won(r.total)}원</mark>이에요.`;
+}
+function calcSocial(){
+ const pay=num($('siP')); $('siPk').textContent=kor(pay);
+ const r=socialInsurance({pay});
+ $('siBig').innerHTML=`${won(r.worker)}<small>원</small>`;
+ $('siTbl').innerHTML=row('국민연금 근로자 5.0%',won(r.penW)+'원')+row('건강보험 근로자 3.595%',won(r.hlW)+'원')+row('장기요양 (건강보험료의 13.90%)',won(r.ltcW)+'원')+row('고용보험 근로자 0.9%',won(r.empW)+'원')+row('근로자 부담 합계',won(r.worker)+'원','tot')+row('사업주 부담 합계 (고용안정 부담금 별도)',won(r.employer)+'원')+row('4대보험 총액',won(r.total)+'원');
+ $('siSay').innerHTML=pay>0?`근로자는 <mark>${won(r.worker)}원</mark>, 회사도 비슷한 금액을 부담해요.`:'보수월액을 넣어 주세요.';
+}
 const exS=severance({start:new Date(2021,2,2),lastDay:new Date(2026,11,31),wage3:9600000,bonus:4000000,leavePay:500000});
 if($('tSev'))$('tSev').textContent=`월 320만·5년 10개월 → ${won(exS.pay)}원`;
 function save(){}
-function all(){syncSeg();if($('iP'))calcInterest();if($('sS'))calcSev();if($('lS'))calcLeave();if($('pG'))calcSal();if($('lnP'))calcLoan();if($('cpP'))calcCompound();if($('whW'))calcWeekly();if($('hiP'))calcHealth();save();}
+function all(){syncSeg();if($('iP'))calcInterest();if($('sS'))calcSev();if($('lS'))calcLeave();if($('pG'))calcSal();if($('lnP'))calcLoan();if($('cpP'))calcCompound();if($('whW'))calcWeekly();if($('hiP'))calcHealth();if($('itG'))calcIncomeTax();if($('otM'))calcOvertime();if($('siP'))calcSocial();save();}
 const exP=salary({gross:3500000,nontax:200000,fam:1,kids:0,year:2027,ratio:100});
 if($('tSal'))$('tSal').textContent=`월 350만 원 → ${won(exP.net)}원`;if($('tInt'))$('tInt').textContent='1,000만 원·3%·1년 → 세후 253,800원';if($('tLev'))$('tLev').textContent='근속 3년 → 연 16일';
 const exL=loan({P:100000000,rate:4.5,years:20}); if($('tLoan'))$('tLoan').textContent=`1억·4.5%·20년 → 월 ${won(exL.pay)}원`;
