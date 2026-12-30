@@ -283,7 +283,7 @@ const exP=salary({gross:3500000,nontax:200000,fam:1,kids:0,year:2027,ratio:100})
 if($('tSal'))$('tSal').textContent=`월 350만 원 → ${won(exP.net)}원`;if($('tInt'))$('tInt').textContent='1,000만 원·3%·1년 → 세후 253,800원';if($('tLev'))$('tLev').textContent='근속 3년 → 연 16일';
 const exL=loan({P:100000000,rate:4.5,years:20}); if($('tLoan'))$('tLoan').textContent=`1억·4.5%·20년 → 월 ${won(exL.pay)}원`;
 const exC=compound({P:0,M:500000,rate:5,years:20}); if($('tComp'))$('tComp').textContent=`월 50만·5%·20년 → ${won(exC.bal)}원`;
-const exW=weeklyHoliday({wage:10320,hours:40}); if($('tWeek'))$('tWeek').textContent=`시급 10,320원·주 40시간 → 주 ${won(exW.pay)}원`;
+const exW=weeklyHoliday({wage:10700,hours:40}); if($('tWeek'))$('tWeek').textContent=`시급 10,700원·주 40시간 → 주 ${won(exW.pay)}원`;
 const exH=healthInsurance({pay:3300000}); if($('tHealth'))$('tHealth').textContent=`보수월액 330만 원 → ${won(exH.worker)}원`;
 // 홈 빠른 찾기: 타일 이름 필터
 const cs=$('calcSearch');
