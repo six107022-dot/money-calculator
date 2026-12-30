@@ -68,7 +68,8 @@
 <div class="f"><label for="prHours">월 소정근로시간 (주 40시간=209)</label><div class="unit"><input id="prHours" inputmode="numeric" data-money value="209"><em>시간</em></div></div><div class="f"><label for="prExt">연장근로 시간</label><div class="unit"><input id="prExt" inputmode="numeric" data-money value="10"><em>시간</em></div></div><div class="f"><label for="prNight">야간근로 시간 (22시~6시)</label><div class="unit"><input id="prNight" inputmode="numeric" data-money value="5"><em>시간</em></div></div>
 <div class="f"><label for="prHol">휴일근로 시간 (8시간 이내)</label><div class="unit"><input id="prHol" inputmode="numeric" data-money value="8"><em>시간</em></div></div><div class="f"><label for="prHolOver">휴일근로 8시간 초과</label><div class="unit"><input id="prHolOver" inputmode="numeric" data-money value="0"><em>시간</em></div></div>
 <div class="f"><label for="prF">공제대상가족 수 (본인 포함)</label><select id="prF"></select></div>
-<div class="f"><label for="prK">20세 이하 자녀 수</label><select id="prK"></select></div>
+<div class="f"><label for="prK">8세 이상 20세 이하 자녀 수</label><select id="prK"></select></div>
+<div class="f"><label for="prScale">사업장 규모 (사업주 고용안정 부담금)</label><select id="prScale"><option value="0.0025" selected>150인 미만 (0.25%)</option><option value="0.0045">150인 이상 우선지원대상기업 (0.45%)</option><option value="0.0065">150인 이상 1,000인 미만 (0.65%)</option><option value="0.0085">1,000인 이상·국가·지자체 (0.85%)</option></select></div>
 <div class="f"><label for="prR">원천징수 비율</label><select id="prR"><option value="80">80%</option><option value="100" selected>100%</option><option value="120">120%</option></select></div>
 </div>
 <div class="res" aria-live="polite"><div class="lab" id="prLab">실수령액 (월)</div><div class="big" id="prBig"></div><table><tbody id="prTbl"></tbody></table>
@@ -81,7 +82,7 @@
 <p>지급총액(기본급+고정수당+시간외수당)을 구하고, 비과세를 뺀 과세 급여에 2027년 4대보험 요율과 근로소득 간이세액표를 적용해 공제를 계산합니다. 사업주 부담까지 합치면 회사의 실제 인건비가 나옵니다.</p>
 <h3>적용 기준</h3>
 <p><b>시간외수당</b>: 근로기준법 제56조, 연장·야간·휴일 50% 가산, 휴일 8시간 초과 100% 가산, 통상시급은 (기본급+고정수당)÷월 소정근로시간.</p>
-<p><b>4대보험 2027년</b>: 국민연금 근로자 5.0%, 건강보험 3.595%, 장기요양 건강보험료의 13.90%, 고용보험 근로자 0.9%. 사업주는 고용안정·직업능력개발 부담금(규모별 0.25~0.85%)과 산재보험료가 별도로 붙습니다.</p>
+<p><b>4대보험 2027년</b>: 국민연금 근로자 5.0%, 건강보험 3.595%, 장기요양 건강보험료의 13.90%, 고용보험 근로자 1.0%(실업급여 2.0% 노사 반반, 2027.1.1 시행). 사업주 부담에는 고용안정·직업능력개발 부담금(규모별 0.25~0.85%, 위에서 선택)이 포함되고, 산재보험료(업종별·전액 사업주)는 별도입니다.</p>
 <p><b>소득세</b>: 소득세법 시행령 별표2 근로소득 간이세액표(2026.2.27. 개정), 지방소득세는 소득세의 10%.</p>
 <h3>급여 담당자 체크리스트</h3>
 <p>비과세 항목(식대 등) 한도 확인, 부양가족 수와 자녀 수 반영, 원천징수 비율 선택 여부, 상여금 있는 달 합산 과세, 입·퇴사 월 보험료 일할 여부, 보수월액 정산 시점을 챙기세요.</p>

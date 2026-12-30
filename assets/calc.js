@@ -3,10 +3,11 @@ const TT_V=[[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0
 const TT_10M=[1507400, 1431570, 1200840, 1170840, 1140840, 1110840, 1080840, 1050840, 1020840, 990840, 960840];
 const TT_HI=[[10000, 25000, 0.35, 0.98], [14000, 1397000, 0.38, 0.98], [28000, 6610600, 0.4, 0.98], [30000, 7394600, 0.4, 1.0], [45000, 13394600, 0.42, 1.0], [87000, 31034600, 0.45, 1.0]];
 const RATES={
- 2026:{pen:0.0475,penMin:410000,penMax:6590000,hl:0.03595,ltc:0.009448/0.0719,emp:0.009},
- 2027:{pen:0.05,penMin:410000,penMax:6590000,hl:0.03595,ltc:0.009994/0.0719,emp:0.009}
+ 2026:{pen:0.0475,penMin:410000,penMax:6590000,hl:0.03595,hlMin:10080,hlMax:4591740,ltc:0.009448/0.0719,emp:0.009},
+ 2027:{pen:0.05,penMin:410000,penMax:6590000,hl:0.03595,hlMin:10080,hlMax:4715790,ltc:0.009994/0.0719,emp:0.01}
 };
 const f10=x=>Math.floor((x+1e-7)/10)*10;
+const hlClamp=(pay,R)=>pay>0?Math.min(Math.max(f10(pay*R.hl),R.hlMin),R.hlMax):0; // 건강보험료 근로자 몫 상·하한(고시)
 function baseTax(m,n){ // m: 과세 월급여(원), n: 공제대상가족 1..11
  const k=m/1000;
  if(k<770) return 0;
@@ -29,7 +30,7 @@ function salary({gross,nontax,fam,kids,year,ratio}){
  const R=RATES[year]; const taxable=Math.max(0,gross-nontax);
  const penBase=Math.min(Math.max(Math.floor(taxable/1000)*1000,R.penMin),R.penMax);
  const pen=taxable>0?f10(penBase*R.pen):0;
- const hl=f10(taxable*R.hl);
+ const hl=hlClamp(taxable,R);
  const ltc=f10(hl*R.ltc);
  const emp=f10(taxable*R.emp);
  let it=Math.max(0,baseTax(taxable,Math.min(Math.max(fam,1),11))-childDed(kids));
@@ -97,7 +98,7 @@ function weeklyHoliday({wage,hours}){
 }
 function healthInsurance({pay}){
  // 2027년 직장가입자: 건강보험 7.19% 노사 반반(근로자 3.595%), 장기요양 소득 대비 0.9994%(건강보험료의 13.90%) 반반. 10원 미만 절사(실수령액 계산기와 동일)
- const hl=f10(pay*0.03595);
+ const hl=hlClamp(pay,RATES[2027]);
  const ltc=f10(hl*(0.009994/0.0719));
  return {hl,ltc,worker:hl+ltc,employer:hl+ltc,total:(hl+ltc)*2};
 }
@@ -114,12 +115,13 @@ function overtime({monthly,monthlyHours=209,ext=0,night=0,holiday=0,holidayOver=
  h=Math.floor(hourly*1.5*holiday), ho=Math.floor(hourly*2.0*holidayOver);
  return {hourly,extPay:e,nightPay:n,holidayPay:h,holidayOverPay:ho,total:e+n+h+ho};
 }
-function socialInsurance({pay,year=2027,empRate=0.009}){
+function socialInsurance({pay,year=2027,empRate=null,stab=0.0025}){
  const R=RATES[year];
  const penBase=Math.min(Math.max(Math.floor(pay/1000)*1000,R.penMin),R.penMax);
- const penW=pay>0?f10(penBase*R.pen):0, hlW=f10(pay*R.hl), ltcW=f10(hlW*R.ltc), empW=f10(pay*empRate);
- // 사업주: 국민연금·건강·장기요양 동일, 고용보험 실업급여 0.9%+고용안정·직업능력개발(규모별 0.25~0.85%)은 별도 안내
- return {penW,hlW,ltcW,empW,worker:penW+hlW+ltcW+empW,employer:penW+hlW+ltcW+empW,total:(penW+hlW+ltcW+empW)*2};
+ const penW=pay>0?f10(penBase*R.pen):0, hlW=hlClamp(pay,R), ltcW=f10(hlW*R.ltc), empW=f10(pay*(empRate??R.emp)), stabW=f10(pay*stab);
+ // 사업주: 국민연금·건강·장기요양 동일, 고용보험 실업급여(2027년 노사 각 1.0%)+고용안정·직업능력개발(규모별 0.25~0.85%, 기본 150인 미만 0.25%)
+ const worker=penW+hlW+ltcW+empW, employer=penW+hlW+ltcW+empW+stabW;
+ return {penW,hlW,ltcW,empW,stabW,worker,employer,total:worker+employer};
 }
 if(typeof module!=='undefined') module.exports={salary,interest,severance,leave,baseTax,childDed,loan,compound,weeklyHoliday,healthInsurance,incomeTax,overtime,socialInsurance};
 
@@ -142,7 +144,7 @@ const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return (y&&m&&d)?new
 const fd=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
 const row=(a,b,cls='')=>`<tr class="${cls}"><td>${a}</td><td class="n">${b}</td></tr>`;
 
-function syncSeg(){for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k;for(const b of g.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===st[k]));}}
+function syncSeg(){for(const g of document.querySelectorAll('.seg')){const k=g.dataset.k;if(!k)continue;for(const b of g.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===st[k]));}}
 
 function calcInterest(){
  const type=st.iType;
@@ -243,9 +245,9 @@ function calcOvertime(){
 }
 function calcSocial(){
  const pay=num($('siP')); $('siPk').textContent=kor(pay);
- const r=socialInsurance({pay});
+ const r=socialInsurance({pay,stab:$('siScale')?+$('siScale').value:0.0025});
  $('siBig').innerHTML=`${won(r.worker)}<small>원</small>`;
- $('siTbl').innerHTML=row('국민연금 근로자 5.0%',won(r.penW)+'원')+row('건강보험 근로자 3.595%',won(r.hlW)+'원')+row('장기요양 (건강보험료의 13.90%)',won(r.ltcW)+'원')+row('고용보험 근로자 0.9%',won(r.empW)+'원')+row('근로자 부담 합계',won(r.worker)+'원','tot')+row('사업주 부담 합계 (고용안정 부담금 별도)',won(r.employer)+'원')+row('4대보험 총액',won(r.total)+'원');
+ $('siTbl').innerHTML=row('국민연금 근로자 5.0%',won(r.penW)+'원')+row('건강보험 근로자 3.595%',won(r.hlW)+'원')+row('장기요양 (건강보험료의 13.90%)',won(r.ltcW)+'원')+row('고용보험 근로자 1.0%',won(r.empW)+'원')+row('근로자 부담 합계',won(r.worker)+'원','tot')+row('사업주 고용안정·직업능력개발 부담금',won(r.stabW)+'원')+row('사업주 부담 합계 (산재보험료 별도)',won(r.employer)+'원')+row('4대보험 총액',won(r.total)+'원');
  $('siSay').innerHTML=pay>0?`근로자는 <mark>${won(r.worker)}원</mark>, 회사도 비슷한 금액을 부담해요.`:'보수월액을 넣어 주세요.';
 }
 
@@ -253,7 +255,7 @@ function calcPayroll(){
  const base=num($('prBase')),allow=num($('prAllow')),nontax=num($('prNontax'));
  const ot=overtime({monthly:base+allow,monthlyHours:num($('prHours')),ext:num($('prExt')),night:num($('prNight')),holiday:num($('prHol')),holidayOver:num($('prHolOver'))});
  const gross=base+allow+ot.total;
- const si=socialInsurance({pay:Math.max(0,gross-nontax)});
+ const si=socialInsurance({pay:Math.max(0,gross-nontax),stab:$('prScale')?+$('prScale').value:0.0025});
  let fam=+$('prF').value,kids=+$('prK').value;if(kids>fam-1){kids=Math.max(0,fam-1);$('prK').value=kids;}
  const tax=incomeTax({gross,nontax,fam,kids,ratio:+$('prR').value});
  const deduct=si.worker+tax.total, net=gross-deduct;
@@ -261,9 +263,9 @@ function calcPayroll(){
  $('prBig').innerHTML=`${won(net)}<small>원</small>`;
  $('prTbl').innerHTML=
  row('기본급',won(base)+'원')+row('고정수당',won(allow)+'원')+row('시간외수당 합계',won(ot.total)+'원')+row('지급총액',won(gross)+'원','tot')+
- row('국민연금 근로자 5.0%','−'+won(si.penW)+'원')+row('건강보험 근로자 3.595%','−'+won(si.hlW)+'원')+row('장기요양','−'+won(si.ltcW)+'원')+row('고용보험 근로자 0.9%','−'+won(si.empW)+'원')+
+ row('국민연금 근로자 5.0%','−'+won(si.penW)+'원')+row('건강보험 근로자 3.595%','−'+won(si.hlW)+'원')+row('장기요양','−'+won(si.ltcW)+'원')+row('고용보험 근로자 1.0%','−'+won(si.empW)+'원')+
  row('근로소득세','−'+won(tax.it)+'원')+row('지방소득세','−'+won(tax.lt)+'원')+row('공제 합계','−'+won(deduct)+'원')+row(acct?'실지급액':'실수령액',won(net)+'원','tot')+
- (acct?row('사업주 4대보험 부담',won(si.employer)+'원')+row('사업주 총 인건비 (지급총액+사업주 부담)',won(employerCost)+'원','tot'):'');
+ (acct?row('사업주 고용안정·직업능력개발 부담금',won(si.stabW)+'원')+row('사업주 4대보험 부담 (산재보험료 별도)',won(si.employer)+'원')+row('사업주 총 인건비 (지급총액+사업주 부담)',won(employerCost)+'원','tot'):'');
  $('prSay').innerHTML=acct?`지급총액 ${won(gross)}원에서 공제 ${won(deduct)}원을 빼면 실지급액은 <mark>${won(net)}원</mark>이에요. 회사 총 부담은 ${won(employerCost)}원이에요.`:`내 월급 ${won(gross)}원에서 ${won(deduct)}원이 빠져, 통장에는 <mark>${won(net)}원</mark>이 들어와요.`; const lab=$('prLab'); if(lab)lab.textContent=acct?'실지급액 (월)':'실수령액 (월)';
 }
 window.__payrollView='worker';
@@ -304,7 +306,7 @@ if(res){
   else{try{await navigator.clipboard.writeText(location.href);$('copyMsg').textContent='주소를 복사했어요.';}catch(e){$('copyMsg').textContent='공유에 실패했어요.';}}});
 }
 
-for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[g.dataset.k]=b.dataset.v;all();});
+for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!g.dataset.k)return;st[g.dataset.k]=b.dataset.v;all();});
 for(const el of document.querySelectorAll('input,select'))el.addEventListener('input',all);
 for(const el of document.querySelectorAll('[data-money]'))el.addEventListener('blur',()=>{const v=num(el);el.value=v?won(v):'0';});
 all();
